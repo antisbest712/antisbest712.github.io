@@ -4235,12 +4235,26 @@ function aqLvl(){if(!S.lite)return 3;if(ppOn())return 2;return S.gfx>0?1:0}
 function aqSet(l){const up=l>aqLvl();
   if(l==0&&S.gfx>0){S.aqg=S.gfx;S.gfx=0}else if(l>0&&S.gfx==0){S.gfx=S.aqg||1}
   S.lite=l<3?1:0;S.pp=l>=2?null:0;WAQ.up=up;WAQ.wait=2;applyGfx(S.gfx);try{save()}catch(_){}}
-function aqTick(dt){if(!WAQ.on||S.aq===0||mode!='play'||!(dt<.5))return;WAQ.a+=dt;WAQ.n++;if((WAQ.t+=dt)<2)return;
+function aqTick(dt){if(!WAQ.on||S.aq===0||mode!='play'||!(dt<.5))return;
+  if(!WAQ.init){WAQ.init=1;if(!TOUCH&&!S.aqi){S.aqi=1;if(aqLvl()>2)aqSet(2)}}  // first visit: start one step down, climb if smooth
+  WAQ.a+=dt;WAQ.n++;if((WAQ.t+=dt)<2)return;
   const avg=WAQ.a/WAQ.n;WAQ.a=0;WAQ.n=0;WAQ.t=0;if(WAQ.wait>0){WAQ.wait--;return}
   const l=aqLvl(),c30=S.fps==30,slow=c30?1/24:1/38,fast=c30?1/29:1/56;
   if(avg>slow){WAQ.good=0;if(++WAQ.bad>=2&&l>0){WAQ.bad=0;if(WAQ.up)WAQ.max=Math.min(WAQ.max,l-1);aqSet(l-1);toast('Graphics lowered for smoother play (change in Settings)')}}
   else if(avg<fast&&l<WAQ.max){WAQ.bad=0;if(++WAQ.good>=8){WAQ.good=0;aqSet(l+1)}}
   else{WAQ.bad=0;WAQ.good=0}}
+// ---------- faster scene update (all builds): skip matrix work for hidden objects and for top-level objects beyond view ----------
+// three.js recomputes every object's world matrix each render (~13,000 objects, 5-7 ms). Hidden subtrees and
+// objects past the camera's far plane are not drawn, so their matrices can wait until they come back into view.
+(()=>{const O=T3.Object3D.prototype,BX=new T3.Box3(),SP=new T3.Sphere();
+  function fr(c){if(c._fr!==undefined&&c._fn===c.children.length)return;c._fn=c.children.length;BX.setFromObject(c);
+    if(BX.isEmpty()){c._fr=-1;return}BX.getBoundingSphere(SP);c._fo=SP.center.clone().sub(c.position);c._fr=SP.radius+30}
+  O.updateMatrixWorld=function(force){if(this.matrixAutoUpdate)this.updateMatrix();
+    if(this.matrixWorldNeedsUpdate||force){if(this.parent===null)this.matrixWorld.copy(this.matrix);else this.matrixWorld.multiplyMatrices(this.parent.matrixWorld,this.matrix);this.matrixWorldNeedsUpdate=false;force=true}
+    const ch=this.children,top=this===scene,cp=cam.position,lim=cam.far;
+    for(let i=0;i<ch.length;i++){const c=ch[i];if(!c.visible&&!c.isLight)continue;
+      if(top&&!c.isLight&&!c.isCamera){fr(c);if(c._fr>0){const dx=c.position.x+c._fo.x-cp.x,dz=c.position.z+c._fo.z-cp.z;if(dx*dx+dz*dz>(lim+c._fr)*(lim+c._fr))continue}}
+      c.updateMatrixWorld(force)}}})();
 var FPSL=0;function loop(now){if(S.fps==30&&now-FPSL<30){requestAnimationFrame(loop);return}FPSL=now;const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;dynRes((now-last0)/1000);aqTick((now-last0)/1000);last0=now;
  if(mapOpen)drawMap();if(RS5){rs5Tick(dt);t+=dt}else if(mode=='play'&&!panel&&!mapOpen&&!cheatOpen&&msgT<=0)update(swOpen?dt*.2:dt);else if(mode=='cut'){update(dt);cutTick(dt)}else t+=dt;
  if(!RS5)draw(dt);hud(dt);phoneTick(dt);musicTick();radioTick();{const rh=RAD.on&&RAD.src=='car'&&mode=='play'&&P.car?SONGS[RAD.si].t+(RAD.cur?RAD.cur.ln.txt+RAD.cur.k:''):'';if(rh!==RAD._uh){RAD._uh=rh;radioUI()}}requestAnimationFrame(loop)}
