@@ -1532,7 +1532,7 @@ function closeSettings(){setOpen=false;KWAIT=null;$('set').classList.remove('kb'
 $('set').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();const s=b.dataset.s;if(s=='back'){KWAIT=null;closeSettings();return}audio();
  if(s=='keys'){openKeys();return}if(s=='krst'){S.keys={};kRebuild();save();toast('Controls reset to default');if($('set').classList.contains('kb'))renderKeys();else renderSettings();return}
  if(s=='kback'){KWAIT=null;$('set').classList.remove('ctl','kb');renderSettings();return}if(s.startsWith('kb_')){KWAIT=s.slice(3);renderKeys();return}
- if(s=='fps30'||s=='fps60'){S.fps=s=='fps30'?30:60;save()}else if(s=='pp1'||s=='pp0'){S.pp=s=='pp1'?1:0;save()}else if(s=='lite1'||s=='lite0'){S.lite=s=='lite1'?1:0;applyGfx(S.gfx);save()}else if(s[0]=='g'){applyGfx(+s[1]);save()}else if(s=='snd'){muted=!muted;setVol();if(muted)stopSpeech();save()}else if(s=='vox'){S.vox=S.vox===false;if(!S.vox)stopSpeech();save()}else if(s=='lang'){S.lang=lng()=='hi'?'en':'hi';stopSpeech();save()}else if(s=='mtxt'){S.mtxt=mtl()=='hi'?'en':'hi';objK='';save()}else if(s=='sub'){const o=['hi','en','off'];S.sub=o[(o.indexOf(subL())+1)%3];if(CUT&&CUT.i>=0&&CUT.i<CUT.lines.length){const d=CUT.dur,t=CUT.t,h=CUT.heard;showCutLine();CUT.dur=d;CUT.t=t;CUT.heard=h}save()}else if(s[0]=='c'){if(heat)toast("Can't switch while wanted.",1);else if(P.inside)toast('Step outside first.',1);else swapTo(+s[1])}renderSettings()});
+ if(s=='fps30'||s=='fps60'){S.fps=s=='fps30'?30:60;save()}else if(s=='pp1'||s=='pp0'){S.aq=0;S.pp=s=='pp1'?1:0;save()}else if(s=='lite1'||s=='lite0'){S.aq=0;S.lite=s=='lite1'?1:0;applyGfx(S.gfx);save()}else if(s[0]=='g'){S.aq=0;applyGfx(+s[1]);save()}else if(s=='snd'){muted=!muted;setVol();if(muted)stopSpeech();save()}else if(s=='vox'){S.vox=S.vox===false;if(!S.vox)stopSpeech();save()}else if(s=='lang'){S.lang=lng()=='hi'?'en':'hi';stopSpeech();save()}else if(s=='mtxt'){S.mtxt=mtl()=='hi'?'en':'hi';objK='';save()}else if(s=='sub'){const o=['hi','en','off'];S.sub=o[(o.indexOf(subL())+1)%3];if(CUT&&CUT.i>=0&&CUT.i<CUT.lines.length){const d=CUT.dur,t=CUT.t,h=CUT.heard;showCutLine();CUT.dur=d;CUT.t=t;CUT.heard=h}save()}else if(s[0]=='c'){if(heat)toast("Can't switch while wanted.",1);else if(P.inside)toast('Step outside first.',1);else swapTo(+s[1])}renderSettings()});
 $('set').addEventListener('input',e=>{if(e.target.id=='vol'){S.vol=e.target.value/100;setVol();save()}});
 // modes, cutscenes & results
 function setMode(m){mode=m;if(m=='play')lockPtr();if(typeof curSync=='function')curSync();if(mapOpen)closeMap();if(cheatOpen)closeCheat();fr.dataset.mode=m;if(m=='pause')renderMList();for(const[id,mm]of[['title','title'],['pause','pause'],['cut','cut'],['res','done'],['quit','quit'],['fin','fin']])$(id).hidden=m!=mm;
@@ -4227,7 +4227,21 @@ addEventListener('pointerdown',()=>audio(),{once:true});addEventListener('keydow
 var DYN={acc:0,n:0,pr:null,ok:0},last0=performance.now(),SHF=0;
 function dynRes(dt){if(mode!='play')return;DYN.acc+=dt;DYN.n++;if(DYN.acc<1.5)return;const avg=DYN.acc/DYN.n;DYN.acc=0;DYN.n=0;let pr=DYN.pr||R.getPixelRatio();if(!TOUCH){const cap=Math.min(devicePixelRatio||1,[.75,1,1.5][S.gfx]||1)*(S.lite?.85:1),lo=Math.max(.5,cap*.6),c30=S.fps==30;if(avg>(c30?1/26:1/45)&&pr>lo){pr=Math.max(lo,pr-.08);DYN.ok=0}else if(avg<(c30?1/29:1/54)&&pr<cap){if(++DYN.ok<3)return;pr=Math.min(cap,pr+.05)}else return;pr=Math.round(pr*100)/100;if(pr!=R.getPixelRatio()){DYN.pr=pr;R.setPixelRatio(pr)}return}const cap=TPR(),lo=Math.min(cap,480/Math.max(1,Math.min(innerWidth,innerHeight))),slow=S.fps==30?1/26:1/45,good=S.fps==30?1/29:1/52;DYN.need=DYN.need||3;
  if(avg>slow&&pr>lo){pr=Math.max(lo,pr*.86);if(DYN.up)DYN.need=Math.min(40,DYN.need*2);DYN.up=0;DYN.ok=0}else if(avg<good&&pr<cap){if(++DYN.ok<DYN.need){DYN.up=0;return}DYN.ok=0;DYN.up=1;pr=Math.min(cap,pr*1.08)}else{DYN.up=0;return}pr=Math.round(pr*100)/100;if(pr!=R.getPixelRatio()){DYN.pr=pr;R.setPixelRatio(pr)}}
-var FPSL=0;function loop(now){if(S.fps==30&&now-FPSL<30){requestAnimationFrame(loop);return}FPSL=now;const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;dynRes((now-last0)/1000);last0=now;
+// ---------- auto quality (website only): steps graphics down when the game is slow, back up when smooth ----------
+// Levels: 3 = normal, 2 = lite (no shadows, shorter view), 1 = lite + no cinematic look, 0 = also low quality.
+// Off in the PC app (WebView2) and the Android app (file://), and for good once the player changes graphics by hand (S.aq=0).
+const WAQ={on:/^https?:$/.test(location.protocol)&&!(window.chrome&&chrome.webview),t:0,a:0,n:0,bad:0,good:0,wait:3,up:0,max:TOUCH?1:3};
+function aqLvl(){if(!S.lite)return 3;if(ppOn())return 2;return S.gfx>0?1:0}
+function aqSet(l){const up=l>aqLvl();
+  if(l==0&&S.gfx>0){S.aqg=S.gfx;S.gfx=0}else if(l>0&&S.gfx==0){S.gfx=S.aqg||1}
+  S.lite=l<3?1:0;S.pp=l>=2?null:0;WAQ.up=up;WAQ.wait=2;applyGfx(S.gfx);try{save()}catch(_){}}
+function aqTick(dt){if(!WAQ.on||S.aq===0||mode!='play'||!(dt<.5))return;WAQ.a+=dt;WAQ.n++;if((WAQ.t+=dt)<2)return;
+  const avg=WAQ.a/WAQ.n;WAQ.a=0;WAQ.n=0;WAQ.t=0;if(WAQ.wait>0){WAQ.wait--;return}
+  const l=aqLvl(),c30=S.fps==30,slow=c30?1/24:1/38,fast=c30?1/29:1/56;
+  if(avg>slow){WAQ.good=0;if(++WAQ.bad>=2&&l>0){WAQ.bad=0;if(WAQ.up)WAQ.max=Math.min(WAQ.max,l-1);aqSet(l-1);toast('Graphics lowered for smoother play (change in Settings)')}}
+  else if(avg<fast&&l<WAQ.max){WAQ.bad=0;if(++WAQ.good>=8){WAQ.good=0;aqSet(l+1)}}
+  else{WAQ.bad=0;WAQ.good=0}}
+var FPSL=0;function loop(now){if(S.fps==30&&now-FPSL<30){requestAnimationFrame(loop);return}FPSL=now;const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;dynRes((now-last0)/1000);aqTick((now-last0)/1000);last0=now;
  if(mapOpen)drawMap();if(RS5){rs5Tick(dt);t+=dt}else if(mode=='play'&&!panel&&!mapOpen&&!cheatOpen&&msgT<=0)update(swOpen?dt*.2:dt);else if(mode=='cut'){update(dt);cutTick(dt)}else t+=dt;
  if(!RS5)draw(dt);hud(dt);phoneTick(dt);musicTick();radioTick();{const rh=RAD.on&&RAD.src=='car'&&mode=='play'&&P.car?SONGS[RAD.si].t+(RAD.cur?RAD.cur.ln.txt+RAD.cur.k:''):'';if(rh!==RAD._uh){RAD._uh=rh;radioUI()}}requestAnimationFrame(loop)}
 if(!S.akv){S.akv=1;S.wp=S.wp||{};S.wp.rifle=1;S.am=S.am||{};S.am.rifle=Math.max(S.am.rifle||0,240)}othModel();// ---------- mobile touch controls ----------
