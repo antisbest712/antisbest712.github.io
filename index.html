@@ -3276,11 +3276,11 @@ function exTick(dt){const v=EX.v,t2=CT[v.type];EX.t+=dt;const nx=s=>{EX.st=s;EX.
    const[wx,wz]=exW(v,gx,gz),dx=wx-P.x,dz=wz-P.z,d=Math.hypot(dx,dz),sp=Math.min(d>3.5?7.5:5.2,1.6+d*3.2),done=gx==EX.lx&&gz==EX.lz&&d<.16;
    if(!done){const m=Math.min(d,sp*dt);P.x+=dx/Math.max(d,1e-4)*m;P.z+=dz/Math.max(d,1e-4)*m;P.sp=sp;P.h+=ad(Math.atan2(dx,dz),P.h)*Math.min(1,12*dt);collide(P,.3)}
    P.y=exG(P.x,P.z);if(done||EX.t>3.2){P.sp=0;nx(1);EX.y=P.y;if(!EX.b)doorOpen(v,EX.s);else clunk(.12,1800)}return}
-  P.sp=0;P.h+=ad(EX.st<3?face:v.h,P.h)*Math.min(1,(EX.st<3?14:9)*dt);
+  P.sp=0;{const k=EX.st<3?0:clamp((EX.u-.12)/.62,0,1),tg=EX.b||EX.st<3?(EX.st<3?face:v.h):face+ad(v.h,face)*k*k*(3-2*k);P.h+=ad(tg,P.h)*Math.min(1,(EX.st<3?14:18)*dt)}
   if(EX.st==1){EX.u=Math.min(1,EX.t/.34);if(EX.t>(EX.b?.18:.36)){if((EX.ai=='traffic'||EX.ai=='vtraffic'||EX.ai=='cop')&&EX.occ){exEject(v);nx(2)}else nx(3);EX.from=[P.x,P.z,P.y]}return}
   if(EX.st==2){EX.u=Math.min(1,EX.t/.6);if(EX.t>.6){nx(3);EX.from=[P.x,P.z,P.y]}return}
   if(EX.st==4){EX.u=1;exPlace(v,1);P.h=v.h;if(EX.t>.2&&!EX.sh){EX.sh=1;doorShut(v)}if(EX.t<.55)return}
-  const T=EX.b?.72:.66,u=Math.min(1,EX.t/T),e=u*u*(3-2*u);EX.u=u;exPlace(v,e);if(EX.st==3&&u>=1&&!EX.b){nx(4);EX.sh=0;carBump(v,-.55);return}if(u>=1){const ej=EX.ej;v.ai=EX.ai;v.occ=EX.occ||ej;EX.k=0;EX.v=null;EXEJ=ej;enterCar(v);EXEJ=0;camYaw=camYaw;if(!EX.b)doorShut(v);clunk(.1,700)}return}
+  const T=EX.b?.8:.95,u=Math.min(1,EX.t/T),e=u*u*(3-2*u);EX.u=u;exPlace(v,e);if(EX.st==3&&u>=1&&!EX.b){nx(4);EX.sh=0;carBump(v,-.55);return}if(u>=1){const ej=EX.ej;v.ai=EX.ai;v.occ=EX.occ||ej;EX.k=0;EX.v=null;EXEJ=ej;enterCar(v);EXEJ=0;camYaw=camYaw;if(!EX.b)doorShut(v);clunk(.1,700)}return}
  // ---- out
  if(EX.st==0){const q=Math.max(0,1-5*dt);v.vx*=q;v.vz*=q;v.sp*=q;v.steer*=q;if(Math.hypot(v.vx,v.vz)<1||EX.t>1.5){v.vx=v.vz=v.sp=0;const f=EX.b?exFree(v,1)||exFree(v,-1):exFree(v,-1)||exFree(v,1);if(!f){exitCar();exStop();return}Object.assign(EX,f);nx(1);if(!EX.b)doorOpen(v,EX.s)}return}
  v.vx=v.vz=0;
@@ -3288,7 +3288,7 @@ function exTick(dt){const v=EX.v,t2=CT[v.type];EX.t+=dt;const nx=s=>{EX.st=s;EX.
   if(P.car==v){exitCar();EX.from=exW(v,EX.lx,EX.lz);EX.from.push(exG(EX.from[0],EX.from[1]));carBump(v,.35)}EX.u=1;exPlace(v,1);P.h=v.h;if(EX.t>.42)nx(2);return}
  if(EX.st==3){P.vy=0;P.y=exG(P.x,P.z);P.sp=0;const[tx,tz]=exW(v,EX.s*(t2.W/2+.45),EX.lz+1.1);P.h+=ad(Math.atan2(tx-P.x,tz-P.z),P.h)*Math.min(1,10*dt);if(EX.t>.22&&!EX.sh){EX.sh=1;doorShut(v)}
   if(EX.t>.55||(EX.t>.1&&(K.u||K.d||K.l||K.r||MJ.on))){if(!EX.sh)doorShut(v);EX.k=0;EX.v=null}return}
- const T=EX.b?.66:.62,u=Math.min(1,EX.t/T),e=1-u*u*(3-2*u);EX.u=1-u;P.sp=0;exPlace(v,e);if(u>=1){const b=EX.b;P.y=exG(P.x,P.z);P.vy=0;if(!b){nx(3);EX.sh=0;return}EX.k=0;EX.v=null}}
+ const T=EX.b?.72:.88,u=Math.min(1,EX.t/T),e=1-u*u*(3-2*u);EX.u=1-u;P.sp=0;exPlace(v,e);if(!EX.b){const fc=Math.atan2(-EX.s*Math.cos(v.h),EX.s*Math.sin(v.h)),k=clamp((u-.3)/.6,0,1);P.h=v.h+ad(fc+Math.PI,v.h)*k*k*(3-2*k)}if(u>=1){const b=EX.b;P.y=exG(P.x,P.z);P.vy=0;if(!b){nx(3);EX.sh=0;return}EX.k=0;EX.v=null}}
 let EXEJ=0,EXR=0;
 // the walk cycle only drives some axes, so straighten the others before and after a pose
 function exRest(u){for(const k of['hips','torso','neck','hL','hR','kL','kR','aL','aR','eL','eR']){u[k].rotation.y=0;u[k].rotation.z=0}u.sL.rotation.y=0;u.sR.rotation.y=0}
@@ -3316,7 +3316,7 @@ function exPose(dt){const u=P.g.userData,v=EX.v,s=EX.s,bl=(j,x,y,z,w)=>{j.rotati
  u.torso.rotation.x+=mid*.62;u.neck.rotation.x-=mid*.3;u.torso.rotation.z=-sg*mid*.2;const c=s>0?'R':'L',l=u['h'+(c=='R'?'L':'R')];l.rotation.x-=mid*.55;u['k'+(c=='R'?'L':'R')].rotation.x+=mid*.5;u['s'+c].rotation.z+=(c=='R'?1:-1)*mid*.7;
  if(!EX.b&&((EX.k=='in'&&EX.st==4)||(EX.k=='out'&&EX.st==1))){const T0=EX.k=='in'?.2:.3,pull=EX.t<T0?Math.sin(EX.t/T0*Math.PI*.5):Math.max(0,1-(EX.t-T0)/.3),a=u['s'+near],el=u['e'+near],sd=near=='R'?1:-1;
   a.rotation.x-=.45*pull;a.rotation.z+=sd*1.05*pull;el.rotation.x-=.5*pull;u.torso.rotation.y-=sd*.22*pull}}
-function carKey(){audio();if(panel||msgT>0||camMode||P.inside||EX.k)return;if(P.craft){exitCraft();return}if(P.car){exStart(P.car,'out')||bail()||exitCar();return}{const cr=nearCraft();if(cr){enterCraft(cr);return}}const v=nearCar();if(v)exStart(v,'in')||enterCar(v)}
+function carKey(){audio();if(panel||msgT>0||camMode||P.inside||EX.k||CX.k)return;if(P.craft){cxStart(P.craft,'out')||exitCraft();return}if(P.car){exStart(P.car,'out')||bail()||exitCar();return}{const cr=nearCraft();if(cr){cxStart(cr,'in')||enterCraft(cr);return}}const v=nearCar();if(v)exStart(v,'in')||enterCar(v)}
 const KM={ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d',ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ShiftLeft:'sh',ShiftRight:'sh',Space:'hb'},CKM={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'u',ArrowDown:'d',KeyA:'l',KeyD:'r',KeyW:'u',KeyS:'d'};
 
 // ---------- character switch ----------
@@ -4066,7 +4066,7 @@ function fpView(dt){const v=P.car;let fx2,fz2,hy;
   FP.vm.position.copy(cam.position).addScaledVector(r,.2).addScaledVector(u,-.2-d*.3+sway).addScaledVector(f,.48-FP.kick);FP.vm.quaternion.copy(q).multiply(new T3.Quaternion().setFromEuler(new T3.Euler(-FP.kick*2+d,Math.PI,0)));FP.vm.scale.setScalar(1.5)}
  return 72}
 function update(dt){t+=dt;if(WEB&&WEB.a&&(P.car||P.craft||mode!='play')){WEB.a=null;webLineSet(false)}if(PARA&&PARA.on&&(P.car||P.craft))paraEnd();nosTick(dt);gunTick(dt);shopTick(dt);clTick(dt);lifeTick(dt);shaderTick(dt);parkTick(dt);leafTick(dt);turfTick();if(PALMT)PALMT();viTick(dt);splashTick(dt);AQ.tick(dt);SHORE.tick(dt);doorTick(dt);suitTick(dt);if(GUN.drawT>0)GUN.drawT-=dt;const w=who();
- if(mode=='play'&&!SW&&!swOpen){if(P.craft)fly(P.craft,dt);else if(EX.k)exTick(dt);else if(P.car)drive(P.car,dt);else if(BAIL.on)bailTick(dt);else walk(dt)}
+ if(mode=='play'&&!SW&&!swOpen){if(CX.k)cxTick(dt);else if(P.craft)fly(P.craft,dt);else if(EX.k)exTick(dt);else if(P.car)drive(P.car,dt);else if(BAIL.on)bailTick(dt);else walk(dt)}
  P.cd-=dt;repCd-=dt;
  for(const v of cars){if(v.ai=='vtraffic')aiVT(v,dt);else if(v.ai=='traffic')aiTraffic(v,dt);else if(v.ai=='cop')aiCop(v,dt);else if(v.ai!='player'){if(v.av){v.h+=v.av*dt;v.av*=Math.max(0,1-3*dt);if(Math.abs(v.av)<.02)v.av=0}const k=Math.max(0,1-(v.rollT>0?(v.rollT-=dt,.45):2.5)*dt);v.vx*=k;v.vz*=k;v.sp*=k}
   v.x+=v.vx*dt;v.z+=v.vz*dt;const hit=collide(v,2);v.hit-=dt;
@@ -4126,7 +4126,7 @@ function draw(dt){drawCraft(dt);if(OTH)animate(OTH,dt,0);faceAll(dt);swimFx(dt);
  for(const n of NPCS){animate(n.g,dt,0,{gesture:n.k=='bar'||n.k=='buy'});n.lb.visible=false}
  for(const v of VIPS){const q=v.p;if(!q.down)q.y=groundY(q.x,q.z);v.lb.visible=Math.abs(q.x-cp.x)+Math.abs(q.z-cp.z)<26&&!q.down;v.lb.position.set(q.x,q.y+2.1,q.z)}
  STL.forEach((l,i)=>l.visible=false&&Math.hypot(STORES[i].x-cp.x,STORES[i].z-cp.z)<70);
- if(EXR&&!EX.k){EXR=0;exRest(P.g.userData)}if(EX.k&&EX.st>0&&!P.car&&!P.craft)exPose(dt);else if(P.sleep){P.g.position.set(P.x,P.y+.14,P.z);P.g.rotation.set(-Math.PI/2,P.h,0,'YXZ');animate(P.g,dt,0)}else if(!P.car&&!P.craft&&P.swim){const uq=P.g.userData,tp=Math.abs(P.sp)<.3?.2:1.32;uq.pit=uq.pit==null?tp:uq.pit+(tp-uq.pit)*Math.min(1,3*dt);P.g.position.set(P.x,P.y-(1.32-uq.pit)*1.05,P.z);P.g.rotation.set(uq.pit,P.h,0,'YXZ');animate(P.g,dt,0,{still:1});swimPose(P.g,dt,Math.abs(P.sp))}
+ if(EXR&&!EX.k){EXR=0;exRest(P.g.userData)}cxStairsTick();if(CX.k&&!P.craft)cxPose(dt);else if(EX.k&&EX.st>0&&!P.car&&!P.craft)exPose(dt);else if(P.sleep){P.g.position.set(P.x,P.y+.14,P.z);P.g.rotation.set(-Math.PI/2,P.h,0,'YXZ');animate(P.g,dt,0)}else if(!P.car&&!P.craft&&P.swim){const uq=P.g.userData,tp=Math.abs(P.sp)<.3?.2:1.32;uq.pit=uq.pit==null?tp:uq.pit+(tp-uq.pit)*Math.min(1,3*dt);P.g.position.set(P.x,P.y-(1.32-uq.pit)*1.05,P.z);P.g.rotation.set(uq.pit,P.h,0,'YXZ');animate(P.g,dt,0,{still:1});swimPose(P.g,dt,Math.abs(P.sp))}
  else if(BAIL.on&&!P.car&&!P.craft)bailPose(dt);
  else if(!P.car&&!P.craft){P.g.position.set(P.x,P.y,P.z);P.g.rotation.set(0,P.h,0,'YXZ');animate(P.g,dt,mode=='play'?Math.abs(P.sp):0,{air:P.y>groundY(P.x,P.z)+.15,gesture:mode=='cut'&&!!CUT&&CUT.s=='P',aim:aiming()});setGun(P.g,aiming()?GUN.cur:'none');if(GUN.drawT>0&&aiming()){const u=P.g.userData;u.sR.rotation.x+=GUN.drawT*4.2;u.eR.rotation.x-=GUN.drawT*1.5}if(SUIT.on)suitPose(dt);if(WEB&&WEB.on)webPose(dt);if(PARA&&PARA.on)paraPose(dt)}
  for(let i=FX.length-1;i>=0;i--){const f=FX[i];f.life-=dt;const a=Math.max(0,f.life/f.max);f.m.material.opacity=a;if(f.kind=='puff')f.m.scale.setScalar(f.s*(1.6-a*.6));if(f.life<=0){scene.remove(f.m);if(f.kind=='line')f.m.geometry.dispose();f.m.material.dispose();FX.splice(i,1)}}
@@ -4178,7 +4178,7 @@ function hud(dt){if(toastT>0&&(toastT-=dt)<=0)$('toast').className='toast';if(ms
  else if(job){const j=job,hi=mtl()=='hi';o=j.type=='rob'?(hi?`${pH(j.tg.n)} को लूट: लाल घेरे में रुक`:`Rob ${j.tg.n}: stop in the red circle`):j.type=='del'?(j.st?(hi?`${pH(j.to.n)} पर पहुँचा: ${Math.ceil(j.tm)} सेकंड बचे`:`Deliver to ${j.to.n}: ${Math.ceil(j.tm)}s left`):(hi?`${pH(j.from.n)} से पैकेट उठा`:`Pick up the package at ${j.from.n}`)):j.type=='steal'?(j.st?MT("Drive it into Sal's Garage (blue beam)",'इसे सैल के गैराज में ले जा (नीली बीम)'):(hi?`एक ${CT[j.ty].n} ढूँढ और चुरा (बीम के पीछे जा)`:`Find and steal a ${CT[j.ty].n} (follow the pink route)`)):j.type=='race'?(hi?`रेस: चेकपॉइंट ${j.ci+1} / ${j.cps.length}`+(j.started?` · ${Math.ceil(j.tm)} सेकंड`:' (घड़ी पहले चेकपॉइंट से चलेगी)'):`Race: checkpoint ${j.ci+1} of ${j.cps.length}`+(j.started?` · ${Math.ceil(j.tm)}s`:' (clock starts at the first)')):j.type=='photo'?(hi?`${pH(j.tg.n)} की फ़ोटो खींच: Tab, Camera, बैंगनी बीम पर निशाना लगा`:`Photograph ${j.tg.n}: Tab, Camera, aim at the purple beam`):j.type=='escape'?(hi?`${j.nameH}: पुलिस को चकमा दे`:`${j.name}: lose the cops`):jobObj2(j,hi)}
  else o=S.crates?MT('Sell crates to a green buyer, or see Brian for work','डिब्बे किसी हरे ख़रीदार को बेच, या काम के लिए ब्रायन से मिल'):MT('Walk to Brian at The Lantern for work (follow the pink route)','काम चाहिए? द लैंटर्न में ब्रायन के पास जा (गुलाबी रास्ते पर चल)');
  {const key=o.replace(/\d+/g,'#');if(key!=objK){objK=key;objT=6}objT-=.1;const keep=heat||(job&&(job.type=='race'&&job.started||job.type=='del'&&job.st||['tail','takedown','boat','courier','vip','gang'].includes(job.type)));$('obj').textContent=mobT(o);$('obj').classList.toggle('gone',!(keep||objT>0))}let pr='';if(!panel&&!msgT&&!EX.k){const n=nearNpc(),p=!n&&nearPed(),v=nearCar(),kE=TOUCH?'TALK':'E',kF=TOUCH?'CAR':'F';if(n)pr=`${kE}: ${n.k=='guns'?'Shop at Ammo Junction':'Talk to '+n.n}`;else if(p)pr=`${kE}: Talk to ${p.name}`;if(v)pr+=(pr?'  ·  ':'')+`${kF}: `+(v.ai=='traffic'||v.ai=='vtraffic'||(v.ai=='cop'&&v.occ)?'Steal ':'Get in ')+(v.cop?'police car':CT[v.type].n);if(P.car&&pspd()<3)pr=`${TOUCH?'EXIT':'F'}: Get out`}
- if(!P.inside&&!panel&&!msgT&&!EX.k){const cr=nearCraft();if(cr)pr='F: '+(cr.k=='boat'?'Drive the ':'Fly the ')+cr.n+(cr.k=='boat'?' (boat)':cr.k=='heli'?' (helicopter)':' (plane)')}
+ if(!P.inside&&!panel&&!msgT&&!EX.k&&!CX.k){const cr=nearCraft();if(cr)pr='F: '+(cr.k=='boat'?'Drive the ':'Fly the ')+cr.n+(cr.k=='boat'?' (boat)':cr.k=='heli'?' (helicopter)':' (plane)')}
  if(P.inside){const it=nearItem();pr=it&&!panel&&!msgT?'E: '+it.l:'';$('obj').textContent=''}else if(!pr&&!panel&&!msgT){const hd=nearDoor();if(hd)pr='E: Go inside '+hd.n}
  if(!panel&&!msgT&&nearMod())pr=(TOUCH?'TALK':'E')+': Open Car Modify';const pe=$('prompt');pe.style.display=pr?'block':'none';pe.textContent=pr}
 
@@ -4281,32 +4281,83 @@ function webSay(o,fin){try{speechSynthesis.cancel();const u=new SpeechSynthesisU
   let pool=all.filter(v=>o.hi?/^hi/i.test(v.lang):/^en/i.test(v.lang));const fv=pool.filter(v=>/female|zira|kalpana|swara|aria|jenny|susan|samantha|libby|sonia/i.test(v.name));
   const side=o.f?fv:pool.filter(v=>!fv.includes(v));if(side.length)pool=side;if(pool.length)u.voice=pool[0];u.lang=o.hi?'hi-IN':'en-US';u.volume=clamp(S.vol==null?1:S.vol,0,1);
   u.onend=fin;u.onerror=fin;speechSynthesis.speak(u)}catch(e){fin()}}
-// ---------- car/bike engine and footsteps, made on the spot (no sound files) ----------
-const ESN={n:null,dist:0,foot:0,nb:null};
+// ---------- engine and footsteps, made on the spot (no sound files) ----------
+// Engine: a smooth harmonic tone at the firing rate (no buzzy saw, no resonant filter), a little filtered
+// combustion noise pulsing with it, and tyre/wind hiss that grows with speed. Low end is cut so it never flutters.
+const ESN={n:null,dist:0,foot:0,nb:null,pw:null};
 function sndTick(dt){if(!AC||!MG||!(dt>0&&dt<.5))return;const t=AC.currentTime;
-  if(!ESN.nb){const n=AC.createBuffer(1,AC.sampleRate*.25|0,AC.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;ESN.nb=n}
-  const v=P.car,live=mode=="play"&&!muted;
-  // engine: two detuned saws and a sub through a low-pass; pitch follows rpm inside the current gear
-  if(v&&live&&!ESN.n){const o1=AC.createOscillator(),o2=AC.createOscillator(),o3=AC.createOscillator(),f=AC.createBiquadFilter(),g=AC.createGain();
-    o1.type='sawtooth';o2.type='sawtooth';o3.type='triangle';o2.detune.value=14;f.type='lowpass';f.Q.value=3;g.gain.value=0;
-    for(const o of[o1,o2,o3]){o.connect(f);o.start()}f.connect(g);g.connect(MG);ESN.n={o1,o2,o3,f,g,rpm:.15}}
-  if(ESN.n){const e=ESN.n;if(!v||!live){e.g.gain.setTargetAtTime(0,t,.08);if(!v&&e.g.gain.value<.002){for(const o of[e.o1,e.o2,e.o3])try{o.stop()}catch(_){}e.g.disconnect();ESN.n=null}}
+  if(!ESN.nb){const n=AC.createBuffer(1,AC.sampleRate*2|0,AC.sampleRate),d=n.getChannelData(0);let b=0;for(let i=0;i<d.length;i++){const w=Math.random()*2-1;b=.97*b+.03*w;d[i]=w*.6+b*2.2}ESN.nb=n;
+    const re=new Float32Array(13),im=new Float32Array(13),A=[0,.3,.75,.5,.55,.25,.3,.13,.16,.07,.08,.04,.05];for(let k=1;k<13;k++)im[k]=A[k]*(k%2?1:-1);ESN.pw=AC.createPeriodicWave(re,im)}
+  const v=P.car,live=mode=='play'&&!muted;
+  if(v&&live&&!ESN.n){const o=AC.createOscillator(),o2=AC.createOscillator(),lp=AC.createBiquadFilter(),hp=AC.createBiquadFilter(),g=AC.createGain(),
+      ns=AC.createBufferSource(),nbp=AC.createBiquadFilter(),ng=AC.createGain(),am=AC.createGain(),
+      rs=AC.createBufferSource(),rbp=AC.createBiquadFilter(),rg=AC.createGain(),out=AC.createGain();
+    o.setPeriodicWave(ESN.pw);o2.type='sine';o2.detune.value=-6;lp.type='lowpass';lp.Q.value=.5;hp.type='highpass';hp.frequency.value=115;hp.Q.value=.6;
+    o.connect(lp);o2.connect(lp);lp.connect(hp);hp.connect(g);g.connect(out);
+    ns.buffer=ESN.nb;ns.loop=true;nbp.type='bandpass';nbp.Q.value=.8;ns.connect(nbp);nbp.connect(am);am.gain.value=.5;am.connect(ng);ng.connect(out);
+    const amo=AC.createOscillator(),amd=AC.createGain();amo.type='sine';amd.gain.value=.5;amo.connect(amd);amd.connect(am.gain);
+    rs.buffer=ESN.nb;rs.loop=true;rs.playbackRate.value=1.3;rbp.type='bandpass';rbp.frequency.value=900;rbp.Q.value=.5;rs.connect(rbp);rbp.connect(rg);rg.connect(out);
+    out.gain.value=0;out.connect(MG);for(const s of[o,o2,amo,ns,rs])s.start();
+    ESN.n={o,o2,amo,lp,g,nbp,ng,am,rg,out,src:[o,o2,amo,ns,rs],rpm:.1}}
+  if(ESN.n){const e=ESN.n;if(!v||!live){e.out.gain.setTargetAtTime(0,t,.12);if(!v&&e.out.gain.value<.001){for(const s of e.src)try{s.stop()}catch(_){}e.out.disconnect();ESN.n=null}}
     else{const t2=CT[v.type]||{},bike=!!t2.bike,big=!!t2.super||v.type=='bus'||v.type=='truck';
       const max=Math.max(10,(30+((S.up&&S.up.engine)||0)*4.5)*(CH[S.ci].c.spd||1)*(v.fast||1)),sp=Math.hypot(v.vx||0,v.vz||0),rr=clamp(sp/max,0,1);
       const g0=v.gear||0,lo=g0?GEARS[g0-1]:0,hi=GEARS[g0]||1,inG=clamp((rr-lo)/Math.max(.05,hi-lo),0,1),thr=K.u?1:0;
-      let want=.12+.7*inG+(thr?.1:0);if(v.shT>0)want*=.75;if(sp<1)want=.1+(thr?.25:0);e.rpm+=(want-e.rpm)*Math.min(1,dt*(want>e.rpm?6:3));
-      const base=bike?62:big?30:42,f0=base*(1+e.rpm*2.6);
-      e.o1.frequency.setTargetAtTime(f0,t,.03);e.o2.frequency.setTargetAtTime(f0*1.005,t,.03);e.o3.frequency.setTargetAtTime(f0*.5,t,.03);
-      e.f.frequency.setTargetAtTime((bike?700:450)+e.rpm*(bike?2600:1800)+(thr?400:0),t,.05);
-      e.g.gain.setTargetAtTime((bike?.045:.055)*(.45+.35*e.rpm+(thr?.25:0)),t,.06)}}
-  // footsteps: a short filtered noise tap every stride, softer on sand and grass, none while swimming or in the air
+      let want=sp<1.5?.06+(thr?.22:0):.22+.66*inG+(thr?.06:0);if(v.shT>0)want*=.8;e.rpm+=(want-e.rpm)*Math.min(1,dt*(want>e.rpm?5:2.5));
+      // firing rate: idle ~800 rpm, redline ~6500 rpm (4 cylinders; bikes rev higher, big engines lower)
+      const rpm=800+e.rpm*(bike?9500:big?4200:5700),f=rpm/60*(bike?1:big?3:2),k=.03;
+      e.o.frequency.setTargetAtTime(f,t,k);e.o2.frequency.setTargetAtTime(f*2,t,k);e.amo.frequency.setTargetAtTime(f,t,k);
+      e.lp.frequency.setTargetAtTime(Math.min(6000,f*(thr?7:4.5)+300),t,.06);e.nbp.frequency.setTargetAtTime(500+e.rpm*1400,t,.06);
+      e.g.gain.setTargetAtTime(.5+.5*e.rpm,t,.06);e.ng.gain.setTargetAtTime(thr?.35:.15,t,.08);
+      e.rg.gain.setTargetAtTime(Math.min(.5,sp/45)*.5,t,.2);
+      e.out.gain.setTargetAtTime((bike?.08:big?.1:.09)*(.55+.25*e.rpm+(thr?.2:0)),t,.08)}}
+  // footsteps: a short soft scuff (heel, then toe) instead of a thump; quieter when walking, none in water or air
   if(!live||P.car||P.craft||P.swim||P.sleep||Math.abs(P.vy||0)>.5){ESN.dist=0;return}
   const s=Math.abs(P.sp||0);if(s<.6){ESN.dist=Math.min(ESN.dist,.5);return}
   ESN.dist+=s*dt;const stride=s/(1.8+.25*s);if(ESN.dist<stride)return;ESN.dist-=stride;ESN.foot^=1;
-  const src=AC.createBufferSource(),bp=AC.createBiquadFilter(),g=AC.createGain(),run=s>5,soft=Math.abs(P.y||0)<.05&&typeof onSand=='function'&&onSand(P.x,P.z);
-  src.buffer=ESN.nb;src.playbackRate.value=.85+Math.random()*.3;bp.type='bandpass';bp.frequency.value=(soft?500:ESN.foot?1100:950)*(.9+Math.random()*.2);bp.Q.value=soft?.7:1.4;
-  const vol=(run?.11:.075)*(soft?.7:1);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.006);g.gain.exponentialRampToValueAtTime(.0005,t+(soft?.14:.09));
-  src.connect(bp);bp.connect(g);g.connect(MG);src.start(t,Math.random()*.1,.16)}
+  const run=s>5,lv=(run?.08:.05)*(ESN.foot?1:.85)*(.85+Math.random()*.3);
+  const tap=(at,vol,fq,len)=>{const src=AC.createBufferSource(),hp=AC.createBiquadFilter(),lp=AC.createBiquadFilter(),g=AC.createGain();src.buffer=ESN.nb;src.playbackRate.value=.9+Math.random()*.2;
+    hp.type='highpass';hp.frequency.value=fq;lp.type='lowpass';lp.frequency.value=fq*3.2;g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(vol,at+.004);g.gain.exponentialRampToValueAtTime(.0003,at+len);
+    src.connect(hp);hp.connect(lp);lp.connect(g);g.connect(MG);src.start(at,Math.random()*1.5,len+.02)};
+  tap(t,lv,1500+Math.random()*500,run?.06:.05);tap(t+(run?.03:.05),lv*.55,2400+Math.random()*600,.035)}
+// ---------- walking up to and climbing into the helicopter, the small plane and the airliner (boarding stairs) ----------
+// door spots measured from the models: lx = fuselage side, lz = along the body (+ = nose), y = cabin floor
+const CXD={heli:{lx:1.15,lz:.35,y:.72,in:.75,run:.55},plane:{lx:.85,lz:1.35,y:.85,in:.55,run:.6},liner:{lx:1.85,lz:14.6,y:2.45,in:1.3,run:3.7,stairs:1}};
+const CX={k:0,c:null,st:0,t:0,s:1,a:null,b:null,sp:0,climb:0};
+const cxW=(c,lx,lz)=>[c.x+lx*Math.cos(c.h)+lz*Math.sin(c.h),c.z-lx*Math.sin(c.h)+lz*Math.cos(c.h)];
+function cxPts(c,s){const d=CXD[c.k],g=craftGround(c.x,c.z),[fx,fz]=cxW(c,s*(d.lx+d.run),d.lz),[dx,dz]=cxW(c,s*(d.lx+.05),d.lz),[ix,iz]=cxW(c,s*(d.lx-d.in),d.lz),[ox,oz]=cxW(c,s*(d.lx+d.run+.9),d.lz);
+  return{F:[fx,fz,g],D:[dx,dz,c.y+d.y],I:[ix,iz,c.y+d.y],O:[ox,oz,g]}}
+// fold-out boarding stairs for the airliner: shown whenever it stands still on the ground (and while you climb)
+const CXS=[];
+function cxStairs(c){const d=CXD[c.k],n=12,rise=d.y/n,run=d.run/n,pn=[];for(let i=0;i<n;i++){const y=rise*(i+1),x=d.run-run*(i+.5);pn.push(part(box(run+.02,.06,1.25),'#d9dde1',tf(x,y-.03,0)));pn.push(part(box(run,y,.08),'#9aa1a8',tf(x,y/2,.62)));pn.push(part(box(run,y,.08),'#9aa1a8',tf(x,y/2,-.62)))}
+  pn.push(part(box(.9,.06,1.3),'#d9dde1',tf(.35,d.y-.03,0)));for(const z of[.66,-.66]){const l=Math.hypot(d.run,d.y);pn.push(part(box(.05,.05,l),'#f4c430',tf(d.run/2+.2,d.y/2+.95,z,Math.PI/2,-Math.atan2(d.y,d.run))));pn.push(part(box(.05,.95,.05),'#f4c430',tf(d.run-.05,.48,z)));pn.push(part(box(.05,.95,.05),'#f4c430',tf(.4,d.y+.48,z)))}
+  pn.push(part(box(d.run+.4,.35,1.5),'#3a4046',tf(d.run/2,.18,0)));
+  const m=new T3.Mesh(merge(pn),VCS);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}
+function cxStairsTick(){for(const c of CRAFTS){const d=CXD[c.k];if(!d||!d.stairs)continue;let q=CXS.find(e=>e.c==c);if(!q){q={c,m:cxStairs(c)};CXS.push(q)}
+  const g=craftGround(c.x,c.z),on=(P.craft!==c||CX.k)&&Math.abs(c.sp||0)<.5&&c.y-g<.3&&Math.abs(c.vy||0)<.2&&Math.hypot(c.x-cam.position.x,c.z-cam.position.z)<400;q.m.visible=on;
+  if(on){const[x,z]=cxW(c,d.lx,d.lz);q.m.position.set(x,g,z);q.m.rotation.set(0,c.h,0)}}}
+function cxStart(c,k){if(CX.k)return true;if(!c||!CXD[c.k])return false;
+  if(k=='in'){if(P.swim||P.y>craftGround(P.x,P.z)+.6)return false;const dx=P.x-c.x,dz=P.z-c.z,lx=dx*Math.cos(c.h)-dz*Math.sin(c.h),s=CXD[c.k].stairs?1:(lx<0?-1:1);
+    Object.assign(CX,{k:'in',c,st:0,t:0,s,kd:[K.u,K.d,K.l,K.r,MJ.on]});return true}
+  exitCraft();if(P.craft)return true;// still flying or on water: exitCraft already said why
+  const s=CXD[c.k].stairs?1:1,p=cxPts(c,s);Object.assign(CX,{k:'out',c,st:1,t:0,s});P.x=p.I[0];P.z=p.I[1];P.y=p.I[2];P.h=c.h+s*Math.PI/2;return true}
+// e: 0..1 between two points; y follows steps on stairs, a single step-up otherwise
+function cxMove(a,b,e,stairs){P.x=a[0]+(b[0]-a[0])*e;P.z=a[1]+(b[1]-a[1])*e;if(stairs)P.y=a[2]+(b[2]-a[2])*e;else{const k=clamp((e-.25)/.5,0,1),kk=k*k*(3-2*k);P.y=a[2]+(b[2]-a[2])*kk+Math.sin(k*Math.PI)*.12}}
+function cxTick(dt){const c=CX.c,d=CXD[c.k],p=cxPts(c,CX.s);CX.t+=dt;const nx=s=>{CX.st=s;CX.t=0},sm=u=>u*u*(3-2*u),face=(x,z,r)=>{P.h+=ad(Math.atan2(x-P.x,z-P.z),P.h)*Math.min(1,r*dt)};
+  if(CX.k=='in'){const nw=[K.u,K.d,K.l,K.r,MJ.on];if(CX.st==0&&nw.some((q,i)=>q&&!CX.kd[i])){CX.k=0;return}nw.forEach((q,i)=>{if(!q)CX.kd[i]=0});
+    if(CX.st==0){const dx=p.F[0]-P.x,dz=p.F[1]-P.z,dd=Math.hypot(dx,dz),sp=Math.min(dd>4?6.5:4.2,1.4+dd*2.6);if(dd>.14&&CX.t<8){const m=Math.min(dd,sp*dt);P.x+=dx/dd*m;P.z+=dz/dd*m;CX.sp=sp;face(p.F[0],p.F[1],12);collide(P,.3);P.y=craftGround(P.x,P.z);return}
+      P.x=p.F[0];P.z=p.F[1];P.y=p.F[2];CX.sp=0;nx(1);return}
+    if(CX.st==1){CX.sp=0;face(p.D[0],p.D[1],14);if(CX.t>.2){nx(2);if(!d.stairs)clunk(.15,2600)}return}
+    if(CX.st==2){const T=d.stairs?2.1:.55,u=Math.min(1,CX.t/T);cxMove(p.F,p.D,d.stairs?u:sm(u),d.stairs);CX.sp=d.stairs?2.4:1.4;CX.climb=d.stairs?1:Math.sin(u*Math.PI);face(p.D[0],p.D[1],14);if(u>=1)nx(3);return}
+    const u=Math.min(1,CX.t/.5);cxMove(p.D,p.I,sm(u),1);CX.sp=1.6;CX.climb=0;
+    if(u>=1){CX.k=0;CX.climb=0;enterCraft(c);clunk(.3,900)}return}
+  // ---- out: step to the door, down the stairs (or hop down), a step clear, done
+  if(CX.st==1){const u=Math.min(1,CX.t/.45);cxMove(p.I,p.D,sm(u),1);CX.sp=1.6;face(p.D[0],p.D[1],14);if(u>=1){nx(2);if(!d.stairs)clunk(.2,1200)}return}
+  if(CX.st==2){const T=d.stairs?1.9:.5,u=Math.min(1,CX.t/T);cxMove(p.D,p.F,d.stairs?u:sm(u),d.stairs);CX.sp=d.stairs?2.4:1.4;CX.climb=d.stairs?1:Math.sin(u*Math.PI);face(p.F[0],p.F[1],14);if(u>=1)nx(3);return}
+  const u=Math.min(1,CX.t/.4);cxMove(p.F,p.O,u,1);P.y=craftGround(P.x,P.z);CX.sp=1.8;CX.climb=0;if(u>=1||(CX.t>.1&&(K.u||K.d||K.l||K.r||MJ.on))){CX.k=0;P.vy=0;P.sp=0;collide(P,.42)}}
+function cxPose(dt){P.g.position.set(P.x,P.y,P.z);P.g.rotation.set(0,P.h,0,'YXZ');animate(P.g,dt,CX.sp,{});setGun(P.g,'none');const u=P.g.userData;
+  // lean into the climb, a hand out for the rail or door frame
+  if(CX.climb>0){u.torso.rotation.x+=.22*CX.climb;u.sR.rotation.x-=.9*CX.climb;u.sR.rotation.z+=.25*CX.climb;u.eR.rotation.x-=.4*CX.climb}}
 var FPSL=0;function loop(now){if(S.fps==30&&now-FPSL<30){requestAnimationFrame(loop);return}FPSL=now;const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;dynRes((now-last0)/1000);aqTick((now-last0)/1000);fpsTick((now-last0)/1000);try{sndTick((now-last0)/1000)}catch(e){}last0=now;
  if(mapOpen)drawMap();if(RS5){rs5Tick(dt);t+=dt}else if(mode=='play'&&!panel&&!mapOpen&&!cheatOpen&&msgT<=0)update(swOpen?dt*.2:dt);else if(mode=='cut'){update(dt);cutTick(dt)}else t+=dt;
  if(!RS5)draw(dt);hud(dt);phoneTick(dt);musicTick();radioTick();{const rh=RAD.on&&RAD.src=='car'&&mode=='play'&&P.car?SONGS[RAD.si].t+(RAD.cur?RAD.cur.ln.txt+RAD.cur.k:''):'';if(rh!==RAD._uh){RAD._uh=rh;radioUI()}}requestAnimationFrame(loop)}
