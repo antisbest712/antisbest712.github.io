@@ -945,11 +945,11 @@ function charGeo(key){if(CHGEO[key])return CHGEO[key];const D=CHM[key],b=Uint8Ar
   for(let i=0;i<nv*4;i++)si[i]=b[o++];for(let i=0;i<nv*4;i++)sw[i]=b[o++]/255;
   const big=nv>65535,idx=big?new Uint32Array(ni):new Uint16Array(ni);for(let i=0;i<ni;i++){idx[i]=big?dv.getUint32(o,true):dv.getUint16(o,true);o+=big?4:2}
   const g=new T3.BufferGeometry();g.setAttribute('position',new T3.BufferAttribute(pos,3));g.setAttribute('normal',new T3.BufferAttribute(nor,3));g.setAttribute('uv',new T3.BufferAttribute(uv,2));
-  g.setAttribute('skinIndex',new T3.Uint16BufferAttribute(si,4));g.setAttribute('skinWeight',new T3.Float32BufferAttribute(sw,4));g.setIndex(new T3.BufferAttribute(idx,1));g.computeBoundingSphere();G[pt.n]=g}
+  g.setAttribute('skinIndex',new T3.Uint16BufferAttribute(si,4));g.setAttribute('skinWeight',new T3.Float32BufferAttribute(sw,4));g.setIndex(new T3.BufferAttribute(idx,1));if(pt.n=='Eyes')eyeClear(g);g.computeBoundingSphere();G[pt.n]=g}
  const TL=new T3.TextureLoader(),tx=(k,lin)=>{const t=TL.load(D.tex[k]);t.encoding=lin?T3.LinearEncoding:T3.sRGBEncoding;t.anisotropy=4;return t},
   S=o=>new T3.MeshStandardMaterial(Object.assign({skinning:true},o)),hair=k=>S({map:tx(k),alphaTest:.4,side:T3.DoubleSide,roughness:.65}),HQ=!TOUCH;
  CHMAT[key]={Body:S({map:tx('skin'),roughness:.6}),Outfit:S(Object.assign({map:tx('outfit'),roughness:Math.max(.82,D.rough),metalness:0},HQ?{normalMap:tx('outfit_n',1)}:{})),
-  Hair:hair('hair'),Eyes:S({map:tx('eyes'),roughness:.12}),Teeth:S({map:tx('teeth'),roughness:.4}),Eyebrows:hair('brow'),Eyelashes:hair('lash'),
+  Hair:hair('hair'),Eyes:S(Object.assign({map:tx('eyes'),color:new T3.Color(1.25,1.25,1.25)},EYEM)),Teeth:S({map:tx('teeth'),roughness:.4}),Eyebrows:hair('brow'),Eyelashes:hair('lash'),
   Gun:D.tex.gun?S(Object.assign({map:tx('gun'),roughness:.5,metalness:.35},HQ?{normalMap:tx('gun_n',1)}:{})):null};
  return CHGEO[key]=G}
 function charSkin(root,key){let G;try{G=charGeo(key)}catch(e){console.error(e);return}const D=CHM[key],u=root.userData,j=D.j,V=a=>new T3.Vector3(a[0],a[1],a[2]),hip=V(j.hip);
@@ -970,6 +970,7 @@ function charSkin(root,key){let G;try{G=charGeo(key)}catch(e){console.error(e);r
 // small face parts are skipped when the camera is far away
 function charLod(root,u){const far=cam.position.distanceToSquared(root.position)>(TOUCH?400:900);if(far!==u.cfar){u.cfar=far;for(const m of u.csk)if(/Teeth|Eyes|Eyebrows|Eyelashes/.test(m.userData.cp))m.visible=!far}}
 var BRGEO=null,BRMAT=null;const BRB=['hips','torso','neck','jaw','sL','sR','eL','eR','hL','hR','kL','kR','aL','aR'];
+const eyeClear=g=>{const u=g.attributes.uv,a=g.index.array,k=[],c=i=>u.getX(i)>.86&&u.getY(i)<.14;for(let i=0;i<a.length;i+=3)if(!(c(a[i])&&c(a[i+1])&&c(a[i+2])))k.push(a[i],a[i+1],a[i+2]);if(k.length&&k.length<a.length)g.setIndex(k)},EYEM={roughness:.26,envMapIntensity:.4};
 function brianGeo(){if(BRGEO)return BRGEO;const b=Uint8Array.from(atob(BRM.bin),c=>c.charCodeAt(0)),dv=new DataView(b.buffer);let o=0;BRGEO={};
  for(const pt of BRM.parts){const nv=dv.getUint32(o,true),ni=dv.getUint32(o+4,true);o+=8;const pos=new Float32Array(nv*3),nor=new Float32Array(nv*3),uv=new Float32Array(nv*2),si=new Uint16Array(nv*4),sw=new Float32Array(nv*4);
   for(let i=0;i<nv*3;i++){pos[i]=dv.getInt16(o,true)/8192;o+=2}for(let i=0;i<nv*3;i++)nor[i]=dv.getInt8(o++)/127;for(let i=0;i<nv*2;i++){uv[i]=dv.getInt16(o,true)/16384;o+=2}
@@ -977,13 +978,13 @@ function brianGeo(){if(BRGEO)return BRGEO;const b=Uint8Array.from(atob(BRM.bin),
   const big=nv>65535,idx=big?new Uint32Array(ni):new Uint16Array(ni);for(let i=0;i<ni;i++){idx[i]=big?dv.getUint32(o,true):dv.getUint16(o,true);o+=big?4:2}
   const g=new T3.BufferGeometry();g.setAttribute('position',new T3.BufferAttribute(pos,3));g.setAttribute('normal',new T3.BufferAttribute(nor,3));g.setAttribute('uv',new T3.BufferAttribute(uv,2));
   g.setAttribute('skinIndex',new T3.Uint16BufferAttribute(si,4));g.setAttribute('skinWeight',new T3.Float32BufferAttribute(sw,4));g.setIndex(new T3.BufferAttribute(idx,1));
-  pt.g.forEach(([s,c],k)=>g.addGroup(s,c,k));g.computeBoundingSphere();BRGEO[pt.n]=g}
+  if(pt.n=='Eyes')eyeClear(g);pt.g.forEach(([s,c],k)=>g.addGroup(s,pt.n=='Eyes'?Math.min(c,g.index.count-s):c,k));g.computeBoundingSphere();BRGEO[pt.n]=g}
  const TL=new T3.TextureLoader(),tx=k=>{const t=TL.load(BRM.tex[k]);t.encoding=T3.sRGBEncoding;t.anisotropy=4;return t},
   S=(o)=>new T3.MeshStandardMaterial(Object.assign({skinning:true},o)),hair=k=>S({map:tx(k),alphaTest:.35,side:T3.DoubleSide,roughness:.7});
  const gold=S({map:tx('gold'),metalness:.55,roughness:.3,color:L('#ffe2a0')});
  BRMAT={M_Skin:S({map:tx('body'),roughness:.62}),M_Suit:S({map:tx('suit'),roughness:.82}),M_Shoes:S({map:tx('shoes'),roughness:.22,metalness:.1}),M_Silk:S({map:tx('silk'),roughness:.5,envMapIntensity:.3}),
   M_Satin:S({map:tx('satin'),roughness:.45}),M_Gold:gold,M_Glass:S({color:L('#dfe9f0'),transparent:true,opacity:.14,roughness:.05,metalness:.2,depthWrite:false}),M_Ruby:S({color:L('#7a0010'),roughness:.15,metalness:.2}),
-  M_Eyes:S({map:tx('eyes'),roughness:.12}),M_Teeth:S({map:tx('teeth'),roughness:.4}),M_Eyebrows:hair('brow'),M_Eyelashes:hair('lash'),M_HairCards:hair('hair'),M_Ebony:S({map:tx('ebony'),roughness:.3})};
+  M_Eyes:S(Object.assign({map:tx('eyes'),color:new T3.Color(1.25,1.25,1.25)},EYEM)),M_Teeth:S({map:tx('teeth'),roughness:.4}),M_Eyebrows:hair('brow'),M_Eyelashes:hair('lash'),M_HairCards:hair('hair'),M_Ebony:S({map:tx('ebony'),roughness:.3})};
  return BRGEO}
 // Brian: the realistic gentleman model, skinned onto the same procedural rig as everyone else (plus a jaw bone)
 function brianSkin(root){let G;try{G=brianGeo()}catch(e){console.error(e);return}const u=root.userData,j=BRM.j,V=(a)=>new T3.Vector3(a[0],a[1],a[2]),hip=V(j.hip);
@@ -2119,7 +2120,8 @@ function beachBuild(){
  const SHAD={trunk:1,frond:1,nut:0,rock:1,wood:1,grass:0};
  // placements -> merged chunks (one mesh per material per 200 m cell: few draw calls, normal frustum culling)
  const CH={},CS=200;
- const add=(k,x,y,z,ry,s,ph)=>{y+=shLand(x,z);const c=Math.cos(ry),sn=Math.sin(ry);
+ const padD=(x,z)=>Math.min(...HPS.map(h=>Math.hypot(x-h.x,z-h.z)));
+ const add=(k,x,y,z,ry,s,ph)=>{if(padD(x,z)<(k[0]=='p'?16:11))return;y+=shLand(x,z);const c=Math.cos(ry),sn=Math.sin(ry);
   for(const g of GM[k]){const key=Math.floor(x/CS)+','+Math.floor(z/CS)+','+g.m,o=CH[key]||(CH[key]={m:g.m,P:[],N:[],U:[],W:[],I:[],n:0});const b=o.n;
    for(let i=0;i<g.n;i++){const px=g.P[i*3]*s,py=g.P[i*3+1]*s,pz=g.P[i*3+2]*s,nx=g.N[i*3],nz=g.N[i*3+2];
     o.P.push(x+px*c+pz*sn,y+py,z-px*sn+pz*c);o.N.push(nx*c+nz*sn,g.N[i*3+1],-nx*sn+nz*c);o.U.push(g.U[i*2],g.U[i*2+1]);
@@ -2129,7 +2131,7 @@ function beachBuild(){
  const PALMS=['palmA','palmA','palmB','palmC','palmC'],ROCK=[0,1,2,3,4,5].map(i=>'rock'+i),WOOD=['wood0','wood1','wood2'],GRASS=[0,1,2,3].map(i=>'grass'+i),NUT=['nut0','nut1','nut2'];
  const tuft=(x,y,z,n,r0,r1)=>{for(let q=0;q<n;q++){const a=R()*6.28,r=r0+R()*(r1-r0);add(pick(GRASS),x+Math.cos(a)*r,y,z+Math.sin(a)*r,R()*6.28,.8+R()*.6,0)}};
  const palm=(x,y,z,s,sea,col)=>{if(x<1400){x=clamp(x,LAND.x0+7.5,LAND.x1-7.5);z=clamp(z,LAND.z0+7.5,LAND.z1-7.5)}else x=Math.min(x,VI.x1-8);const k=pick(PALMS),ry=sea+(R()-.5)*1.1;add(k,x,y-.1,z,ry,s*(k=='palmB'?.8:.95),R()*255|0);
-  if(col)XR.push({x0:x-.45,x1:x+.45,z0:z-.45,z1:z+.45,h:8});
+  if(col&&padD(x,z)>=16)XR.push({x0:x-.45,x1:x+.45,z0:z-.45,z1:z+.45,h:8});
   tuft(x,y,z,1+(R()*3|0),1.2,3.6);const nn=R()*3.2|0;for(let q=0;q<nn;q++){const d=.8+R()*2.2,a=sea+(R()-.5)*1.6;add(pick(NUT),x+Math.sin(a)*d,y-.02,z+Math.cos(a)*d,R()*6.28,.9+R()*.3,0)}};
  const rocks=(x,y,z,n)=>{for(let q=0;q<n;q++){const a=R()*6.28,r=q?1+R()*3.2:0,s=q?.6+R()*.9:1.3+R()*.8;add(pick(ROCK),x+Math.cos(a)*r,y-.12*s,z+Math.sin(a)*r,R()*6.28,s,0)}};
  // Mice City: the beach ring around the island (palm spots come from the island builder)
